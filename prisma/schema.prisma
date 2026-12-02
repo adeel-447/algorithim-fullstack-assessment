@@ -1,0 +1,174 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum OrderStatus {
+  pending
+  processing
+  shipped
+  delivered
+  cancelled
+}
+
+enum SupportRequestStatus {
+  received
+  processing
+  auto_resolved
+  escalated
+  resolved
+  rejected
+}
+
+enum AgentRunStatus {
+  running
+  completed
+  failed
+}
+
+enum EscalationStatus {
+  pending
+  approved
+  rejected
+}
+
+enum ActionActor {
+  customer
+  ai
+  system
+  human
+}
+
+model Customer {
+  id        String   @id @default(cuid())
+  email     String   @unique
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  orders           Order[]
+  supportRequests  SupportRequest[]
+}
+
+model Order {
+  id              String      @id @default(cuid())
+  orderNumber     Int         @unique
+  customerId      String
+  status          OrderStatus @default(pending)
+  amountPaidCents Int
+  currency        String      @default("USD")
+  itemSummary     String
+  shippedAt       DateTime?
+  cancelledAt     DateTime?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  customer         Customer          @relation(fields: [customerId], references: [id])
+  refunds          Refund[]
+  supportRequests  SupportRequest[]
+  escalations      Escalation[]
+
+  @@index([customerId])
+  @@index([status])
+}
+
+model Refund {
+  id          String   @id @default(cuid())
+  orderId     String   @unique
+  amountCents Int
+  reason      String
+  createdAt   DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id])
+}
+
+model SupportRequest {
+  id           String               @id @default(cuid())
+  customerId   String?
+  orderId      String?
+  message      String
+  status       SupportRequestStatus @default(received)
+  outcome      String?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  customer    Customer?    @relation(fields: [customerId], references: [id])
+  order       Order?       @relation(fields: [orderId], references: [id])
+  agentRuns   AgentRun[]
+  escalations Escalation[]
+  actionLogs  ActionLog[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model AgentRun {
+  id               String         @id @default(cuid())
+  supportRequestId String
+  status           AgentRunStatus @default(running)
+  model            String
+  reasoningSummary String?
+  finalOutcome     String?
+  errorMessage     String?
+  startedAt        DateTime       @default(now())
+  finishedAt       DateTime?
+
+  supportRequest SupportRequest  @relation(fields: [supportRequestId], references: [id])
+  toolCalls      AgentToolCall[]
+
+  @@index([supportRequestId])
+}
+
+model AgentToolCall {
+  id         String   @id @default(cuid())
+  agentRunId String
+  stepIndex  Int
+  toolName   String
+  arguments  Json
+  result     Json
+  createdAt  DateTime @default(now())
+
+  agentRun AgentRun @relation(fields: [agentRunId], references: [id])
+
+  @@index([agentRunId])
+}
+
+model Escalation {
+  id               String           @id @default(cuid())
+  supportRequestId String
+  orderId          String?
+  status           EscalationStatus @default(pending)
+  reason           String
+  proposedAction   Json
+  agentReasoning   String?
+  version          Int              @default(1)
+  reviewedAt       DateTime?
+  reviewNote       String?
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  supportRequest SupportRequest @relation(fields: [supportRequestId], references: [id])
+  order          Order?         @relation(fields: [orderId], references: [id])
+
+  @@index([status])
+  @@index([supportRequestId])
+}
+
+model ActionLog {
+  id               String      @id @default(cuid())
+  supportRequestId String?
+  actor            ActionActor
+  type             String
+  message          String
+  payload          Json?
+  createdAt        DateTime    @default(now())
+
+  supportRequest SupportRequest? @relation(fields: [supportRequestId], references: [id])
+
+  @@index([supportRequestId, createdAt])
+  @@index([createdAt])
+}
