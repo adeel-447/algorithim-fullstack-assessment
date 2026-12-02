@@ -1,24 +1,27 @@
 # Support Operations Console
 
-Full-stack assessment app: AI agent backend + human support dashboard.
+Full-stack assessment app: Gemini tool-calling agent + human support dashboard.
 
 ## Stack
 
-- TypeScript / Next.js
+- TypeScript / Next.js (App Router)
 - PostgreSQL + Prisma
-- Gemini via Vercel AI SDK (tool-calling agent loop)
+- Gemini via Vercel AI SDK (`@ai-sdk/google`) — real multi-step tool loop
 
 ## Setup
 
-1. Copy env file:
+1. Copy env:
 
 ```bash
 cp .env.example .env
 ```
 
-2. Set `DATABASE_URL` and `GEMINI_API_KEY`.
+2. Set:
 
-3. Install, migrate, and seed:
+- `DATABASE_URL`
+- `GEMINI_API_KEY`
+
+3. Install, migrate, seed, run:
 
 ```bash
 npm install
@@ -27,4 +30,21 @@ npm run db:seed
 npm run dev
 ```
 
-App runs at [http://localhost:3000](http://localhost:3000).
+App: [http://localhost:3000](http://localhost:3000)
+
+## What to try
+
+- Submit: `I want a refund for order 1043.` → should escalate (refunds need human approval)
+- Submit: `Cancel my order 1044, it hasn't shipped.` → may auto-cancel if still pending
+- Open two browsers on the same pending escalation and approve both → only one succeeds
+
+## Concurrency checks
+
+```bash
+npm run test:concurrent-refund
+npx tsx scripts/concurrent-approve-test.ts <escalationId>
+```
+
+## Docs
+
+See [ARCHITECTURE.md](./ARCHITECTURE.md) for agent boundary, tools, failures, and build-vs-buy notes.
