@@ -1,5 +1,5 @@
 import { generateText, stepCountIs } from "ai";
-import { getGeminiModel, GEMINI_MODEL_ID } from "@/server/agent/model";
+import { getAgentModel, AGENT_MODEL_ID } from "@/server/agent/model";
 import {
   createAgentTools,
   type AgentProposalState,
@@ -54,7 +54,7 @@ export async function runSupportAgent(input: {
   };
 
   const tools = createAgentTools(state);
-  const model = getGeminiModel();
+  const model = getAgentModel();
 
   const result = await generateText({
     model,
@@ -82,7 +82,7 @@ export async function runSupportAgent(input: {
     "Agent finished without a free-text summary.";
 
   return {
-    model: GEMINI_MODEL_ID,
+    model: AGENT_MODEL_ID,
     text: result.text ?? "",
     reasoningSummary,
     proposedAction: state.proposedAction,

@@ -22,7 +22,7 @@ Prompts guide the model; they do not authorize money movement.
 
 ## Tool design
 
-The agent uses a real tool-calling loop (`generateText` + `stopWhen: stepCountIs(8)` with Gemini). The model chooses tools each step. Tools exposed:
+The agent uses a real tool-calling loop (`generateText` + `stopWhen: stepCountIs(8)` via OpenRouter). The model chooses tools each step. Tools exposed:
 
 - `get_order` / `list_order_refunds` — read path
 - `propose_refund` / `propose_cancel` / `propose_replacement` — proposal only

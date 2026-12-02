@@ -1,12 +1,12 @@
 # Support Operations Console
 
-Full-stack assessment app: Gemini tool-calling agent + human support dashboard.
+Full-stack assessment app: OpenRouter tool-calling agent + human support dashboard.
 
 ## Stack
 
 - TypeScript / Next.js (App Router)
 - PostgreSQL + Prisma
-- Gemini via Vercel AI SDK (`@ai-sdk/google`) — real multi-step tool loop
+- OpenRouter via Vercel AI SDK (`@ai-sdk/openai`) — real multi-step tool loop
 
 ## Setup
 
@@ -19,7 +19,8 @@ cp .env.example .env
 2. Set:
 
 - `DATABASE_URL`
-- `GEMINI_API_KEY`
+- `OPENROUTER_API_KEY`
+- optional `OPENROUTER_MODEL` (default `google/gemini-2.5-flash`)
 
 3. Install, migrate, seed, run:
 

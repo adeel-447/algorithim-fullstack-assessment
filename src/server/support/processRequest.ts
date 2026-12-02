@@ -13,7 +13,7 @@ import { cancelOrderAtomic } from "@/server/actions/cancel";
 import { assertActionAllowed } from "@/server/guardrails";
 import { writeActionLog } from "@/server/logging/actionLog";
 import { decideExecutionMode } from "@/server/policy/autoExecutePolicy";
-import { GEMINI_MODEL_ID } from "@/server/agent/model";
+import { AGENT_MODEL_ID } from "@/server/agent/model";
 import type { ProposedAction } from "@/server/policy/types";
 
 export async function createAndProcessSupportRequest(input: {
@@ -286,7 +286,7 @@ export async function createAndProcessSupportRequest(input: {
 
     await markAgentRunFailed({
       supportRequestId: supportRequest.id,
-      model: GEMINI_MODEL_ID,
+      model: AGENT_MODEL_ID,
       errorMessage: message,
     });
 

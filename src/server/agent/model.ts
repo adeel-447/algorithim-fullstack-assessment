@@ -1,13 +1,19 @@
-import { createGoogleGenerativeAI } from "@ai-sdk/google";
+import { createOpenAI } from "@ai-sdk/openai";
 
-export const GEMINI_MODEL_ID = "gemini-3.8-flash";
+/** OpenRouter model id (provider/model). Override with OPENROUTER_MODEL. */
+export const AGENT_MODEL_ID =
+  process.env.OPENROUTER_MODEL ?? "google/gemini-2.5-flash";
 
-export function getGeminiModel() {
-  const apiKey = process.env.GEMINI_API_KEY;
+export function getAgentModel() {
+  const apiKey = process.env.OPENROUTER_API_KEY;
   if (!apiKey) {
-    throw new Error("GEMINI_API_KEY is not set.");
+    throw new Error("OPENROUTER_API_KEY is not set.");
   }
 
-  const google = createGoogleGenerativeAI({ apiKey });
-  return google(GEMINI_MODEL_ID);
+  const openrouter = createOpenAI({
+    apiKey,
+    baseURL: "https://openrouter.ai/api/v1",
+  });
+
+  return openrouter.chat(AGENT_MODEL_ID);
 }
