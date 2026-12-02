@@ -1,9 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Dashboard pages always hit Postgres; Cache Components prerender rules fight that.
   turbopack: {
     rules: {
       "*.css": {

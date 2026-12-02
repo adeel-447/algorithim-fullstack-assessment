@@ -1,6 +1,6 @@
 import { createGoogleGenerativeAI } from "@ai-sdk/google";
 
-export const GEMINI_MODEL_ID = "gemini-2.0-flash";
+export const GEMINI_MODEL_ID = "gemini-3.8-flash";
 
 export function getGeminiModel() {
   const apiKey = process.env.GEMINI_API_KEY;
