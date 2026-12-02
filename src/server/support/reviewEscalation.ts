@@ -84,12 +84,21 @@ export async function approveEscalation(input: {
       };
     }
 
+    const supportRequest = await tx.supportRequest.findUnique({
+      where: { id: escalation.supportRequestId },
+      select: { customerId: true },
+    });
+
     const order = await tx.order.findUnique({
       where: { id: action.orderId },
       include: { refunds: true },
     });
 
-    const guard = assertActionAllowed({ action, order });
+    const guard = assertActionAllowed({
+      action,
+      order,
+      requesterCustomerId: supportRequest?.customerId ?? null,
+    });
     if (!guard.ok) {
       return {
         ok: false as const,
@@ -101,8 +110,6 @@ export async function approveEscalation(input: {
     let execution: unknown = null;
 
     if (action.type === "refund") {
-      // Nested write outside interactive tx helper: use same connection via raw path
-      // by performing refund logic inline with the locked order.
       const existing = await tx.refund.findUnique({
         where: { orderId: action.orderId },
       });
@@ -149,11 +156,14 @@ export async function approveEscalation(input: {
         },
       });
     } else if (action.type === "replacement") {
-      execution = {
-        type: "replacement_recorded",
-        orderId: action.orderId,
-        reason: action.reason,
-      };
+      execution = await tx.replacement.create({
+        data: {
+          orderId: action.orderId,
+          reason: action.reason,
+          status: "approved",
+          escalationId: escalation.id,
+        },
+      });
     }
 
     const updated = await tx.escalation.update({

@@ -69,6 +69,7 @@ model Order {
 
   customer         Customer          @relation(fields: [customerId], references: [id])
   refunds          Refund[]
+  replacements     Replacement[]
   supportRequests  SupportRequest[]
   escalations      Escalation[]
 
@@ -84,6 +85,20 @@ model Refund {
   createdAt   DateTime @default(now())
 
   order Order @relation(fields: [orderId], references: [id])
+}
+
+model Replacement {
+  id           String   @id @default(cuid())
+  orderId      String
+  reason       String
+  status       String   @default("approved")
+  escalationId String?
+  createdAt    DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id])
+
+  @@index([orderId])
+  @@index([escalationId])
 }
 
 model SupportRequest {

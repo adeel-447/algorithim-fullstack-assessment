@@ -36,7 +36,9 @@ Why this shape: keeps the LLM in the decision loop while making the write path a
 
 - Hallucinated order IDs: tools return `found: false`; policy escalates; no mutation.
 - Refund larger than payment: `assertRefundAllowed` / unique refund path rejects.
-- Someone else’s order / unclear ownership: agent instructed to escalate; no auto-refund.
+- Someone else’s order: `assertOrderOwnership` compares requester `customerId` to `order.customerId` and blocks mutation.
+- Missing requester identity: `OWNERSHIP_UNVERIFIED` forces escalation (never auto-execute).
+- Approved replacements: persisted in `Replacement` rows (not only action-log JSON).
 - Concurrent refunds: `SELECT … FOR UPDATE` + unique `Refund.orderId`.
 - Concurrent approvals: escalation row locked with `FOR UPDATE`; second reviewer gets `ALREADY_RESOLVED`.
 

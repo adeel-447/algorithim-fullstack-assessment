@@ -7,6 +7,7 @@ async function main() {
   await prisma.agentToolCall.deleteMany();
   await prisma.agentRun.deleteMany();
   await prisma.escalation.deleteMany();
+  await prisma.replacement.deleteMany();
   await prisma.refund.deleteMany();
   await prisma.supportRequest.deleteMany();
   await prisma.order.deleteMany();

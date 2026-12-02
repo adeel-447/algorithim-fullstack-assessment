@@ -93,11 +93,59 @@ export async function createAndProcessSupportRequest(input: {
       include: { refunds: true },
     });
 
+    // Keep the original requester customerId; only attach the order link.
     if (order) {
       await prisma.supportRequest.update({
         where: { id: supportRequest.id },
-        data: { orderId: order.id, customerId: order.customerId },
+        data: { orderId: order.id },
       });
+    }
+
+    const requesterCustomerId = customer?.id ?? supportRequest.customerId ?? null;
+
+    const ownershipOrSafety = assertActionAllowed({
+      action: proposed,
+      order,
+      requesterCustomerId,
+    });
+
+    if (
+      !ownershipOrSafety.ok &&
+      (ownershipOrSafety.code === "OWNERSHIP_MISMATCH" ||
+        ownershipOrSafety.code === "OWNERSHIP_UNVERIFIED" ||
+        ownershipOrSafety.code === "ORDER_NOT_FOUND" ||
+        ownershipOrSafety.code === "ORDER_MISMATCH")
+    ) {
+      await writeActionLog({
+        supportRequestId: supportRequest.id,
+        actor: "system",
+        type: "guardrail_blocked",
+        message: ownershipOrSafety.message,
+        payload: { code: ownershipOrSafety.code },
+      });
+
+      const escalation = await createEscalation({
+        supportRequestId: supportRequest.id,
+        orderId: order?.id ?? null,
+        reason: `Guardrail blocked: ${ownershipOrSafety.message}`,
+        proposedAction: proposed,
+        agentReasoning: agentResult.reasoningSummary,
+      });
+
+      await prisma.supportRequest.update({
+        where: { id: supportRequest.id },
+        data: {
+          status: SupportRequestStatus.escalated,
+          outcome: `escalated_${ownershipOrSafety.code.toLowerCase()}`,
+        },
+      });
+
+      return {
+        supportRequestId: supportRequest.id,
+        outcome: "escalated" as const,
+        escalationId: escalation.id,
+        agentResult,
+      };
     }
 
     const policy = decideExecutionMode({ action: proposed, order });
@@ -138,7 +186,11 @@ export async function createAndProcessSupportRequest(input: {
       };
     }
 
-    const guard = assertActionAllowed({ action: proposed, order });
+    const guard = assertActionAllowed({
+      action: proposed,
+      order,
+      requesterCustomerId,
+    });
     if (!guard.ok) {
       const escalation = await createEscalation({
         supportRequestId: supportRequest.id,

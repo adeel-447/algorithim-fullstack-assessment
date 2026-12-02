@@ -9,7 +9,9 @@ export type GuardrailViolationCode =
   | "ALREADY_SHIPPED"
   | "ALREADY_CANCELLED"
   | "NOT_CANCELLABLE"
-  | "ORDER_MISMATCH";
+  | "ORDER_MISMATCH"
+  | "OWNERSHIP_MISMATCH"
+  | "OWNERSHIP_UNVERIFIED";
 
 export type GuardrailResult =
   | { ok: true }
@@ -19,6 +21,7 @@ type OrderForGuardrails = Pick<
   Order,
   "id" | "status" | "amountPaidCents" | "shippedAt" | "cancelledAt"
 > & {
+  customerId?: string;
   refunds?: Pick<Refund, "id">[];
 };
 
@@ -29,8 +32,9 @@ type OrderForGuardrails = Pick<
 export function assertActionAllowed(input: {
   action: ProposedAction;
   order: OrderForGuardrails | null;
+  requesterCustomerId?: string | null;
 }): GuardrailResult {
-  const { action, order } = input;
+  const { action, order, requesterCustomerId = null } = input;
 
   if (!order) {
     return {
@@ -48,19 +52,64 @@ export function assertActionAllowed(input: {
     };
   }
 
+  if (!order.customerId) {
+    return {
+      ok: false,
+      code: "ORDER_NOT_FOUND",
+      message: "Order is missing ownership metadata.",
+    };
+  }
+
+  const ownership = assertOrderOwnership({
+    orderCustomerId: order.customerId,
+    requesterCustomerId,
+  });
+  if (!ownership.ok) {
+    return ownership;
+  }
+
   switch (action.type) {
     case "refund":
       return assertRefundAllowed(action.amountCents, order);
     case "cancel":
       return assertCancelAllowed(order);
     case "replacement":
-      // Replacements are policy-escalated; still require a real order.
       return { ok: true };
     default: {
       const _exhaustive: never = action;
       return _exhaustive;
     }
   }
+}
+
+/**
+ * Ensures the requester is the order owner.
+ * Missing identity forces human review (never auto-execute).
+ */
+export function assertOrderOwnership(input: {
+  orderCustomerId: string;
+  requesterCustomerId?: string | null;
+}): GuardrailResult {
+  const { orderCustomerId, requesterCustomerId = null } = input;
+
+  if (!requesterCustomerId) {
+    return {
+      ok: false,
+      code: "OWNERSHIP_UNVERIFIED",
+      message:
+        "Requester identity is missing; cannot verify order ownership in code.",
+    };
+  }
+
+  if (requesterCustomerId !== orderCustomerId) {
+    return {
+      ok: false,
+      code: "OWNERSHIP_MISMATCH",
+      message: "Requester does not own this order.",
+    };
+  }
+
+  return { ok: true };
 }
 
 export function assertRefundAllowed(

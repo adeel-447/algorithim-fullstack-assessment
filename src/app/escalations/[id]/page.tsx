@@ -21,6 +21,9 @@ export default async function EscalationPage({ params }: Params) {
         include: {
           customer: true,
           refunds: true,
+          replacements: {
+            orderBy: { createdAt: "desc" },
+          },
         },
       },
       supportRequest: {
@@ -133,6 +136,16 @@ export default async function EscalationPage({ params }: Params) {
                   : escalation.order.refunds
                       .map((r) => formatCents(r.amountCents))
                       .join(", ")}
+              </dd>
+            </div>
+            <div className="sm:col-span-2">
+              <dt className="text-zinc-500">Replacements</dt>
+              <dd className="font-medium">
+                {escalation.order.replacements.length === 0
+                  ? "None"
+                  : escalation.order.replacements
+                      .map((r) => `${r.status}: ${r.reason}`)
+                      .join("; ")}
               </dd>
             </div>
           </dl>

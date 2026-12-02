@@ -40,10 +40,11 @@ export async function createRefundAtomic(input: {
       const locked = await tx.$queryRaw<
         Array<{
           id: string;
+          customerId: string;
           amountPaidCents: number;
         }>
       >`
-        SELECT id, "amountPaidCents"
+        SELECT id, "customerId", "amountPaidCents"
         FROM "Order"
         WHERE id = ${orderId}
         FOR UPDATE
@@ -60,6 +61,7 @@ export async function createRefundAtomic(input: {
 
       const guard = assertRefundAllowed(amountCents, {
         id: order.id,
+        customerId: order.customerId,
         amountPaidCents: order.amountPaidCents,
         status: "pending",
         shippedAt: null,
