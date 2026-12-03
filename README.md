@@ -33,6 +33,21 @@ npm run dev
 
 App: [http://localhost:3000](http://localhost:3000)
 
+## Vercel
+
+Set env vars in the project settings:
+
+- `DATABASE_URL`
+- `OPENROUTER_API_KEY`
+- optional `OPENROUTER_MODEL`
+
+Build runs `prisma generate && next build`. After first deploy, run migrations against the production DB once:
+
+```bash
+npx prisma migrate deploy
+npm run db:seed
+```
+
 ## What to try
 
 - Submit: `I want a refund for order 1043.` → should escalate (refunds need human approval)
