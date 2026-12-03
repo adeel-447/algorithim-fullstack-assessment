@@ -1,0 +1,48 @@
+Test users (from prisma/seed.ts)
+================================
+
+Use these emails in the Support Operations Console "Customer email" field.
+Passwords are not used; identity is email-only for ownership checks.
+
+Alice Nguyen
+  Email:  alice@example.com
+  Orders:
+    1043  delivered   $129.99  Wireless headphones  (shipped)
+    1044  pending     $45.99   USB-C hub            (safe to auto-cancel)
+
+Bob Martinez
+  Email:  bob@example.com
+  Orders:
+    1045  processing  $89.99   Running shoes
+    1046  shipped     $219.99  Mechanical keyboard  (cannot auto-cancel)
+
+Cara Patel
+  Email:  cara@example.com
+  Orders:
+    1047  delivered   $64.99   Desk lamp            (good for replacement)
+    1048  pending     $159.99  Office chair
+
+Suggested manual tests
+----------------------
+1. Refund (needs human)
+   Email: alice@example.com
+   Message: I want a refund for order 1043.
+
+2. Auto-cancel (safe)
+   Email: alice@example.com
+   Message: Cancel my order 1044, it hasn't shipped.
+
+3. Cancel after ship (blocked / escalate)
+   Email: bob@example.com
+   Message: Cancel order 1046.
+
+4. Someone else's order (ownership)
+   Email: bob@example.com
+   Message: I want a refund for order 1043.
+
+5. Replacement (needs human)
+   Email: cara@example.com
+   Message: This arrived damaged, send a replacement for order 1047.
+
+Reseed anytime with:
+  npm run db:seed

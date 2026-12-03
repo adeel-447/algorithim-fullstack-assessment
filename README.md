@@ -48,6 +48,10 @@ npx prisma migrate deploy
 npm run db:seed
 ```
 
+## Test users
+
+See [TEST_USERS.txt](./TEST_USERS.txt) for seeded customers, orders, and sample requests.
+
 ## What to try
 
 - Submit: `I want a refund for order 1043.` → should escalate (refunds need human approval)
