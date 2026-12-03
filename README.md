@@ -33,6 +33,26 @@ npm run dev
 
 App: [http://localhost:3000](http://localhost:3000)
 
+## Screenshots
+
+### Review queue
+
+Submit a customer request and send it to the agent.
+
+![Review queue](./docs/screenshots/queue.png)
+
+### Incoming requests
+
+Queue of escalated, resolved, auto-resolved, and rejected requests with attention icons.
+
+![Incoming requests](./docs/screenshots/incoming-requests.png)
+
+### Escalation review
+
+Human reviewers see the request, proposed action, and can approve or reject once.
+
+![Escalation review](./docs/screenshots/escalation-review.png)
+
 ## Vercel
 
 Set env vars in the project settings:
