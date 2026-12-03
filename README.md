@@ -78,12 +78,21 @@ See [TEST_USERS.txt](./TEST_USERS.txt) for seeded customers, orders, and sample 
 - Submit: `Cancel my order 1044, it hasn't shipped.` → may auto-cancel if still pending
 - Open two browsers on the same pending escalation and approve both → only one succeeds
 
+## Backend tests
+
+Unit tests cover guardrails and the auto-vs-human policy:
+
+```bash
+npm test
+```
+
 ## Concurrency checks
 
 ```bash
 npm run test:concurrent-refund
 npx tsx scripts/concurrent-approve-test.ts <escalationId>
 ```
+
 
 ## Docs
 
